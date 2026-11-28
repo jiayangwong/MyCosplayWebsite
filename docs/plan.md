@@ -1481,6 +1481,7 @@ Errors (JSON `{ "error": "<code>" }`, no other detail): `400 bad-request` (unkno
 - Status: waiting for re-review (branch `task-30-beacon`, merged into the release line 2026-11-28). **User approved `type="module"` on the beacon script on 2026-11-28 (question 61 = yes), so the reviewer's round-2 must-fix is unblocked: the script stays as built** (`<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "224e53960a554b6f9fb635c47f914f2d"}'>`, loaded by js/analytics.js only on the public pages on the CNAME host). The planner amends the TASK-30 criterion and G1 wording to "type=module"; the reviewer re-reviews.
 - Review: changes requested (2026-11-27, 1 must-fix, see docs/reviews.md)
 - Review: changes requested (2026-11-27 round 2, 1 must-fix, was blocked on the user's answer to question 61; answered yes 2026-11-28, unblocked, re-review pending)
+- Review: approved 2026-11-29 (GMT+8, round 3 at 602760d; round-2 must-fix resolved by the user's question 61 = yes; 3 nice-to-haves, see docs/reviews.md)
 - QA: pending
 
 ### TASK-31: Cloudflare Worker (`worker/`) - passcode, CORS, ranges, GraphQL, numbers only, setup README
