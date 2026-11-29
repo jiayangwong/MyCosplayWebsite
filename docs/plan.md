@@ -1824,6 +1824,6 @@ User answered 2026-11-27: **Approved all, use 900px** (every recommendation acce
   - `worker/wrangler.toml.example`, `worker/README.md` and the tests (task-30, task-31, qa-task-31) use `https://www.puzzkezz-testing.loc.cc` as the allowed origin. Worker code is unchanged (single allowed origin). The user's own `worker/wrangler.toml` is not touched.
   - `docs/release.md` describes Cloudflare Pages (production branch `site-v1`, auto-deploy on push, rollback by revert or by redeploying v1.2.0 from the Cloudflare Deployments tab).
   - `bugs/BUGS.md`: "PENDING 1ST SERIOUS BUG" is CLOSED - WON'T FIX with the history kept.
-- Review: pending
+- Review: approved 2026-11-29 (GMT+8; 0 must-fix, 3 nice-to-have, see docs/reviews.md)
 - QA: pending
 - Status: done (built 2026-11-29 on branch `task-39-www-beacon`)
