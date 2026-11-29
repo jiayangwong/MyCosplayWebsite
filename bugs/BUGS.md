@@ -159,6 +159,7 @@
 - Notes: js/hall-pile.js: the observer resets `manual`, then applyWide() calls setOpen(true) when reduced motion is on. On live v1.2.0 too.
 - Cause: js/hall-pile.js: the observer reset `manual` whenever the station left the viewport, and applyWide() then spread the pile again (reduced motion = always spread unless manual).
 - Fix (bugfixer 2026-11-26, branch fix/review-qa-v1.2.0): with reduced motion `manual` is no longer reset when the station leaves the viewport, so a hand-stacked pile stays stacked; without reduced motion nothing changes (js/hall-pile.js). Regression test: tests/qa-bug-13-18.spec.js (BUG-13, desktop).
+- QA re-test 2026-11-29 (merged branch fix/review-qa-2026-11-29): still fixed. Regression test in tests/qa-bug-13-18.spec.js passed in the full suite and in `--repeat-each=3`. Stays verified.
 
 ## BUG-14: Admin: the slot Remove (X) stays enabled during a publish, so a photo the user removes is still published
 - Found by: QA
@@ -171,6 +172,7 @@
 - Notes: Reproduced with the fake GitHub (ref read held open). Move up / down are in the same form and are worth checking in the same fix. On live v1.2.0 too.
 - Cause: js/admin/manager.js syncSlots() never looked at the publish state, so the slot Move up / Move down / Remove buttons stayed enabled during a publish.
 - Fix (bugfixer 2026-11-26, branch fix/review-qa-v1.2.0): manager.js listens to 'publish-busy-change' (like the uploader X) and disables the slot up / down / X buttons while a publish runs; moveSlot() / removeSlot() also return when a publish is running (also after the confirm dialog). Files: js/admin/manager.js. Regression test: tests/qa-bug-13-18.spec.js (BUG-14, desktop + phone).
+- QA re-test 2026-11-29 (merged branch fix/review-qa-2026-11-29): still fixed. Regression test in tests/qa-bug-13-18.spec.js passed in the full suite and in `--repeat-each=3`. With the TASK-36/37 admin. Stays verified.
 
 ## BUG-15: Admin: an invalid D2 / D3 photo path moves focus to D1 and does not mark the wrong field
 - Found by: QA
@@ -183,6 +185,7 @@
 - Notes: js/admin/manager.js showErrors() maps the `photos` field to #f-photo. On live v1.2.0 too.
 - Cause: validateEvent() reports D2 / D3 errors on the `photos` field (numbered by place in the compacted list), and showErrors() mapped `photos` to #f-photo.
 - Fix (bugfixer 2026-11-26, branch fix/review-qa-v1.2.0): new slotFieldErrors() in js/admin/manager.js points each photo error at the slot that holds the path: D2 / D3 display paths focus and mark that input (message stays in #err-photos, now linked by aria-describedby on #f-photo-2 / #f-photo-3 in admin/index.html); full-size paths use that slot's own error box; also right when D1 is empty and D2 moves up to D1 in the data. Regression test: tests/qa-bug-13-18.spec.js (BUG-15, desktop + phone).
+- QA re-test 2026-11-29 (merged branch fix/review-qa-2026-11-29): still fixed. Regression test in tests/qa-bug-13-18.spec.js passed in the full suite and in `--repeat-each=3`. With the TASK-36/37 admin. Stays verified.
 
 ## BUG-16: Admin: a full-size path typed in D1 with an empty D1 display path is dropped without a message
 - Found by: QA
@@ -195,6 +198,7 @@
 - Notes: js/admin/manager.js readForm() / slotErrors(). Only reachable by typing paths. On live v1.2.0 too.
 - Cause: readForm() only kept a D1 full-size path when no slot had a display photo, and slotErrors() skipped D1, so the path was dropped without an error.
 - Fix (bugfixer 2026-11-26, branch fix/review-qa-v1.2.0): slotErrors() in js/admin/manager.js now also reports 'Full-size photo D1 needs a Display photo D1 too.' on #f-photo-full when D1 has only a full-size path and another slot has a photo (nothing is saved, the typed path stays). D1 alone keeps the old validateEvent message. Regression test: tests/qa-bug-13-18.spec.js (BUG-16, desktop + phone).
+- QA re-test 2026-11-29 (merged branch fix/review-qa-2026-11-29): still fixed. Regression test in tests/qa-bug-13-18.spec.js passed in the full suite and in `--repeat-each=3`. With the TASK-36/37 admin. Stays verified.
 
 ## BUG-17: Public pages scroll sideways by up to 21px between 900px and 920px (header Instagram button)
 - Found by: QA
@@ -207,6 +211,7 @@
 - Notes: Older than IDEA-16 (not caused by TASK-25 to 29; same with 1-photo halls). Measured with Google Fonts unavailable in this sandbox (fallback fonts); re-check with the real fonts. The header is the same on live v1.2.0.
 - Cause: from 900px (tabs + Instagram button shown) to about 950px the wordmark, six tabs (16px side padding each) and the Instagram button are wider than the header row, so the button ran past the right edge.
 - Fix (bugfixer 2026-11-26, branch fix/review-qa-v1.2.0): css/base.css: between 900px and 1099px the header tabs use 8px side padding (--space-2) instead of 16px; 1100px and wider are unchanged. With fallback fonts there is now about 40px spare at 900px. Re-check with the real Google Fonts on the live site. Regression test: tests/qa-bug-13-18.spec.js (BUG-17, desktop: all 6 public pages at 900-1100px).
+- QA re-test 2026-11-29 (merged branch fix/review-qa-2026-11-29): still fixed. Regression test in tests/qa-bug-13-18.spec.js passed in the full suite and in `--repeat-each=3`. Fallback fonts only this time (Google Fonts stubbed). Stays verified.
 
 ## BUG-18: Admin: right after Attach the link / photo preview says "Preview photo (none yet)" and logs a 404
 - Found by: QA
@@ -219,6 +224,7 @@
 - Notes: updatePreview() in js/admin/manager.js is older than IDEA-16. On live v1.2.0 too.
 - Cause: updatePreview() always built the photo URL from the repo path, which does not exist until the pending photo is published.
 - Fix (bugfixer 2026-11-26, branch fix/review-qa-v1.2.0): updatePreview() in js/admin/manager.js uses the pending pair's display blob URL when the D1 path belongs to a pending photo (as the slot thumbnail does), else the repo path as before. Regression test: tests/qa-bug-13-18.spec.js (BUG-18, desktop + phone).
+- QA re-test 2026-11-29 (merged branch fix/review-qa-2026-11-29): still fixed. Regression test in tests/qa-bug-13-18.spec.js passed in the full suite and in `--repeat-each=3`. With the TASK-36/37 admin. Stays verified.
 
 ## BUG-19: Worker "not-configured" answers have no CORS headers, so the admin cannot read them
 - Found by: QA
@@ -322,6 +328,7 @@
   - tests/task-11.spec.js:75 [phone] (reviewer, 2026-11-29): failed once when run together with task-30, qa-bug-13-18, task-36 and task-37; passed alone and 4 of 4 repeats.
   - Bugfixer 2026-11-29, run of task-30 + qa-bug-13-18 + task-36 + task-37 + task-11, `--repeat-each=2`, 4 workers: 324 passed, 10 skipped, 2 failed: tests/task-11.spec.js:146 [desktop] (test timeout, 30.2 s) and tests/qa-bug-13-18.spec.js:81 [phone] (BUG-15 test, failed after 10.3 s). Traces not analysed (time box); causes not known.
   - Learned 2026-11-29 (not a proven cause of the entries above): this machine has 2 CPUs and the config runs 4 workers; load average was about 10 during repeat runs, and a 42-load test took 7 s alone but 23-28 s with 4 workers. Also, here the Google Fonts request goes through the sandbox proxy (so the config's `--host-resolver-rules` block does not apply) and each page load waits about 200-300 ms for net::ERR_TUNNEL_CONNECTION_FAILED; task-4, task-10, task-11 and task-13 do not stub Google Fonts. Both make timing tighter under load. One split-off case with a shown cause is BUG-27.
+  - QA 2026-11-29 19:30 run (c962bb4 plus tests/qa-task-30.spec.js): full suite with 2 workers, 1276 tests, 1232 passed, 44 skipped, 0 failed; none of the failures listed here appeared. Not proof they are gone (fewer workers than before), so this stays open.
 - Status: open
 
 
@@ -332,9 +339,10 @@
 - Steps to reproduce: `npx playwright test tests/qa-bug-13-18.spec.js:155 --project=desktop --repeat-each=8 --workers=4`.
 - Expected: passes every time.
 - Actual: failed 1 of 4 repeats for the reviewer (`page.goto` timeout); for the bugfixer 1 of 12 and 1 of 8 (test timeout of 30000 ms, line 165) even with Google Fonts stubbed.
-- Status: fixed
+- Status: verified (QA 2026-11-29 on fix/review-qa-2026-11-29 at c962bb4)
 - Cause: the test does 42 page loads (7 widths x 6 pages) in the default 30 s budget, and each load also waited about 200-300 ms on the Google Fonts request failing through the sandbox proxy; measured 17.0 s alone, and 23-28 s per run with 4 workers on this 2-CPU machine, so slow runs crossed 30 s.
 - Fix: tests/qa-bug-13-18.spec.js only - top-level `test.beforeEach` calls `stubGoogleFonts(page)` (BUG-24 helper, only the two fonts hosts), and the BUG-17 test sets `test.setTimeout(90000)`. No assertion, width or page removed; no product code changed. Results: the test alone 17.0 s -> 7.0 s; `--repeat-each=12 --workers=4` 12 of 12 passed (with the stub alone it was 11 of 12); whole spec desktop + phone 10 passed, 2 skipped (existing project skips).
+- QA re-test 2026-11-29: verified. The diff changes only tests/qa-bug-13-18.spec.js (fonts stub and a 90 s budget; no assertion, width or page removed). The test passed 12 of 12 with `--repeat-each=12 --workers=4` on desktop (line 158 after the fix), the spec passed `--repeat-each=3 --workers=2` (30 passed, 6 project skips), and it passed in the full suite. With the stub the widths are checked with fallback fonts.
 
 ## PENDING 1ST SERIOUS BUG
 - Found by: the user (2026-11-28)
@@ -342,3 +350,4 @@
 - Status: OPEN (do NOT fix now, user decision 2026-11-28)
 - Description: Without www (https://puzzkezz-testing.loc.cc) the site/admin cannot be accessed. With www (https://www.puzzkezz-testing.loc.cc) works. Admin analytics Worker ALLOWED_ORIGIN was changed to the www address on 2026-11-28 so only www works in the admin; Worker accepts a single origin. User wants both addresses to work. Needs investigation of non-www access (DNS/redirect/GitHub Pages custom domain) and, if needed, a Worker origin allow-list. Blocks nothing until the user decides; release-manager must list it in the release checklist.
 - Note (bugfixer 2026-11-29, from the reviewer's TASK-30 round 3 review; no code changed): js/analytics.js adds the Cloudflare beacon only when `location.hostname` equals `siteHost` in js/site-config.js (`puzzkezz-testing.loc.cc`, the bare host). On `www.puzzkezz-testing.loc.cc`, the only address that works now, the beacon is not added, so Cloudflare records no visits until the bare host works or the loader also accepts www. The release-manager's live check should look at www too.
+- QA note 2026-11-29: tests/qa-task-30.spec.js serves the pages under both host names (stubbed, nothing leaves the machine): one beacon on `puzzkezz-testing.loc.cc`, none on `www.puzzkezz-testing.loc.cc`. The live site, DNS and the Cloudflare dashboard were not checked.
