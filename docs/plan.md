@@ -1825,5 +1825,5 @@ User answered 2026-11-27: **Approved all, use 900px** (every recommendation acce
   - `docs/release.md` describes Cloudflare Pages (production branch `site-v1`, auto-deploy on push, rollback by revert or by redeploying v1.2.0 from the Cloudflare Deployments tab).
   - `bugs/BUGS.md`: "PENDING 1ST SERIOUS BUG" is CLOSED - WON'T FIX with the history kept.
 - Review: approved 2026-11-29 (GMT+8; 0 must-fix, 3 nice-to-have, see docs/reviews.md)
-- QA: pending
+- QA: passed 2026-11-29 (GMT+8, tested at 92efb29; tests/qa-task-39.spec.js 34 passed desktop+phone: beacon on exact www host on all 7 public pages as one type=module tag with the token; none on non-www, lookalike hosts, localhost, 127.0.0.1, /admin/, storyboard; siteHost = CNAME; worker example/README use the www origin; CSP on 7 pages. Full suite 1262 tests: 1219 passed, 42 skipped, 1 failed = task-37:177 desktop, a load flake: passed 3 of 3 alone and the whole task-37 file 60 of 60 with --workers=1. Not checked: live site, live Cloudflare.)
 - Status: done (built 2026-11-29 on branch `task-39-www-beacon`)
