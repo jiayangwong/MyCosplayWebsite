@@ -1172,7 +1172,7 @@ Build order for IDEA-14: TASK-24 alone, after user approval (it touches only `/a
 - Status: built 2026-11-26, waiting for review (branch task/TASK-25-activity-line)
 - Review: approved 2026-11-26
 - QA: passed 2026-11-26 (fix/review-qa-v1.2.0; same product code for this task as live v1.2.0)
-- QA: re-confirmed 2026-11-29 on fix/review-qa-2026-11-29 (this branch merged with the TASK-30 to TASK-38 code): full suite 1232 passed, 44 skipped, 0 failed.
+- QA: re-confirmed 2026-11-29 on fix/review-qa-2026-11-29 (this branch merged with the TASK-30 to TASK-39 code): full suite at c47d9e9 (after merging TASK-39) 1264 passed, 44 skipped, 0 failed.
 
 Build order for IDEA-15: storyboard home Hall update (storyboard-creator, user approval) -> TASK-25.
 
@@ -1240,7 +1240,7 @@ Build order for IDEA-15: storyboard home Hall update (storyboard-creator, user a
 - Status: built 2026-11-26, waiting for review (branch task/TASK-26-photos-data, stacked on task/TASK-25-activity-line). Review must-fix fixed 2026-11-26 on fix/review-qa-v1.2.0 (the test no longer pins the real data/events.json), waiting for re-review
 - Review: approved 2026-11-26
 - QA: passed 2026-11-26 (fix/review-qa-v1.2.0; product code same as live v1.2.0, the branch only fixes the test)
-- QA: re-confirmed 2026-11-29 on fix/review-qa-2026-11-29 (this branch merged with the TASK-30 to TASK-38 code): full suite 1232 passed, 44 skipped, 0 failed.
+- QA: re-confirmed 2026-11-29 on fix/review-qa-2026-11-29 (this branch merged with the TASK-30 to TASK-39 code): full suite at c47d9e9 (after merging TASK-39) 1264 passed, 44 skipped, 0 failed.
 
 ### TASK-27: Admin - attach up to 3 photos per event, order, remove, publish
 - Linked idea(s): IDEA-16 (with IDEA-7, IDEA-8, IDEA-9, IDEA-11, IDEA-13, IDEA-14)
@@ -1275,7 +1275,7 @@ Build order for IDEA-15: storyboard home Hall update (storyboard-creator, user a
 - Status: built 2026-11-26, waiting for review (branch task/TASK-27-admin-photo-slots, stacked on task/TASK-26-photos-data). Note: event rows show the chip for every event (No photos / 1 photo / 2 photos / 3 photos) as in the approved storyboard; the plan text said 2 / 3 only.
 - Review: approved 2026-11-26
 - QA: passed 2026-11-26 (re-test on fix/review-qa-v1.2.0: BUG-14, BUG-15, BUG-16 verified; full suite 732 passed, 42 skipped, 26 failed only on this sandbox's Google Fonts console error, those 26 pass with the fonts stubbed)
-- QA: re-confirmed 2026-11-29 on fix/review-qa-2026-11-29 (this branch merged with the TASK-30 to TASK-38 code): full suite 1232 passed, 44 skipped, 0 failed; BUG-14, BUG-15, BUG-16 still fixed with the TASK-36/37 admin.
+- QA: re-confirmed 2026-11-29 on fix/review-qa-2026-11-29 (this branch merged with the TASK-30 to TASK-39 code): full suite at c47d9e9 (after merging TASK-39) 1264 passed, 44 skipped, 0 failed; BUG-14, BUG-15, BUG-16 still fixed with the TASK-36/37 admin.
 
 ### TASK-28: Hall PC (768px and wider) - neat peek pile that spreads on scroll
 - Linked idea(s): IDEA-16 (with IDEA-3, IDEA-15)
@@ -1311,7 +1311,7 @@ Build order for IDEA-15: storyboard home Hall update (storyboard-creator, user a
 - Status: built 2026-11-26, waiting for review (branch task/TASK-28-hall-pc-pile, stacked on task/TASK-26-photos-data)
 - Review: approved 2026-11-26
 - QA: blocked on user decision - see BUG-12 (2026-11-26; minor, open: the spread photos overlap, which conflicts with the spread-state criterion; same in the approved storyboard). BUG-13 verified in the re-test; the specs and the other criteria pass.
-- QA note 2026-11-29: still blocked on BUG-12 (user decision). On fix/review-qa-2026-11-29 tests/task-28.spec.js and the BUG-13 regression test pass; the TASK-28 criterion in conflict was not marked passed.
+- QA note 2026-11-29: still blocked on BUG-12 (user decision). On fix/review-qa-2026-11-29 tests/task-28.spec.js and the BUG-13 regression test pass (re-run at c47d9e9, after TASK-39); the TASK-28 criterion in conflict was not marked passed.
 
 ### TASK-29: Hall phone (under 768px) - one polaroid, story tabs D1 D2 D3 that fill and auto-flip for two rounds
 - Linked idea(s): IDEA-16 (with IDEA-3, IDEA-15)
@@ -1353,7 +1353,7 @@ Build order for IDEA-15: storyboard home Hall update (storyboard-creator, user a
 - Status: built 2026-11-26, waiting for review (branch task/TASK-29-hall-phone-tabs, stacked on task/TASK-28-hall-pc-pile). Review must-fix fixed 2026-11-26 on fix/review-qa-v1.2.0 (a multi-photo station is 44px taller, not 52px), waiting for re-review
 - Review: approved 2026-11-26
 - QA: passed 2026-11-26 (on fix/review-qa-v1.2.0 only: live v1.2.0 still has the 52px tab row growth, fixed on this branch by b3e11b2; tests/qa-idea-16.spec.js)
-- QA: re-confirmed 2026-11-29 on fix/review-qa-2026-11-29 (this branch merged with the TASK-30 to TASK-38 code): full suite 1232 passed, 44 skipped, 0 failed. The 44px tab-row fix (b3e11b2) is in this branch; it is not on origin/site-v1 until this branch is merged.
+- QA: re-confirmed 2026-11-29 on fix/review-qa-2026-11-29 (this branch merged with the TASK-30 to TASK-39 code): full suite at c47d9e9 (after merging TASK-39) 1264 passed, 44 skipped, 0 failed. The 44px tab-row fix (b3e11b2) is in this branch; it is not on origin/site-v1 until this branch is merged.
 
 ### Build order and release for IDEA-15 + IDEA-16 (user decision 2026-11-26, replaces the older list below)
 1. **TASK-25**.
@@ -1489,7 +1489,7 @@ Errors (JSON `{ "error": "<code>" }`, no other detail): `400 bad-request` (unkno
 - Review: approved 2026-11-29 (GMT+8, round 3 at 602760d; round-2 must-fix resolved by the user's question 61 = yes; 3 nice-to-haves, see docs/reviews.md)
 - QA: passed 2026-11-28 (GMT+8, tested at 00648a7 on task-38-worker-url). tests/task-30.spec.js 28/28 (desktop+phone); full suite 1228 tests: 1186 passed, 42 skipped, 0 failed (also run: Worker tests task-31 / qa-task-31, admin Analytics panel tests task-32 to task-37, qa-task-38). Not provable by tests: that Cloudflare records a real visit (see report).
 - Review: approved 2026-11-29 (round 3; type=module per question 61 = yes. Not blocking: G1 / criterion 1 wording not yet amended by the planner, and the beacon is not added on the www host, see the pending 1st serious bug and docs/reviews.md)
-- QA: passed 2026-11-29 (fix/review-qa-2026-11-29; criteria checked with `type="module"` as approved in question 61; tests/task-30.spec.js + new tests/qa-task-30.spec.js, desktop + phone; full suite 1232 passed, 44 skipped, 0 failed). NOT tested and cannot be tested here: that Cloudflare's real beacon.min.js loads, reads its token in a module script and records a visit (the beacon host was stubbed, Google Fonts too); check on the live site and in the Cloudflare dashboard. Known limit: no beacon on the www host, the only address that works now (see PENDING 1ST SERIOUS BUG in bugs/BUGS.md), so no visits are expected to be recorded there. The planner still has to amend the `defer` wording in G1 and criterion 1.
+- QA: passed 2026-11-29 (fix/review-qa-2026-11-29; criteria checked with `type="module"` as approved in question 61; tests/task-30.spec.js + new tests/qa-task-30.spec.js, desktop + phone; full suite at c47d9e9, with TASK-39 merged and the spec updated to the www host: 1264 passed, 44 skipped, 0 failed). NOT tested and cannot be tested here: that Cloudflare's real beacon.min.js loads, reads its token in a module script and records a visit (the beacon host was stubbed, Google Fonts too); check on the live site and in the Cloudflare dashboard. Since TASK-39 the beacon host is `www.puzzkezz-testing.loc.cc` (official address; this replaces the host named in criterion 2), and qa-task-30.spec.js expects the beacon there; other hosts are covered by tests/qa-task-39.spec.js. The planner still has to amend the `defer` wording in G1 and criterion 1.
 
 ### TASK-31: Cloudflare Worker (`worker/`) - passcode, CORS, ranges, GraphQL, numbers only, setup README
 - Linked idea(s): IDEA-17

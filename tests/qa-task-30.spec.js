@@ -1,6 +1,6 @@
 // QA TASK-30: the public pages served under their real host name (every request answered from this repo, nothing
 // leaves the machine), so the auto-load path runs without a test hook. Covers: one beacon on the CNAME host, none for
-// opt-out / www / admin, the CSP next to every public feature, and links / alt text / 375px / console errors.
+// opt-out / admin (other host names are in qa-task-39.spec.js), the CSP next to every public feature, and links / alt text / 375px / console errors.
 // The beacon script is a stub. Whether Cloudflare's real beacon.min.js records a visit cannot be tested here.
 const fs = require('fs');
 const path = require('path');
@@ -8,7 +8,7 @@ const { test, expect } = require('@playwright/test');
 const { stubGoogleFonts, mockEvents, mockMoments } = require('./helpers');
 
 const ROOT = path.join(__dirname, '..');
-const HOST = 'puzzkezz-testing.loc.cc';
+const HOST = 'www.puzzkezz-testing.loc.cc'; // the official address (TASK-39)
 const SITE_URL = `https://${HOST}`;
 const BEACON = 'https://static.cloudflareinsights.com/beacon.min.js';
 const RUM = 'https://cloudflareinsights.com/cdn-cgi/rum';
@@ -26,11 +26,11 @@ function localFile(pathname) {
   return full.startsWith(ROOT) && fs.existsSync(full) && fs.statSync(full).isFile() ? full : null;
 }
 
-/** Serves the repo as https://<host>/ and stubs the two Cloudflare hosts. Returns what was seen. */
-async function realHost(page, host = HOST) {
+/** Serves the repo as https://<HOST>/ and stubs the two Cloudflare hosts. Returns what was seen. */
+async function realHost(page) {
   const seen = { beacon: [], rum: [], errors: [], missing: [] };
   await stubGoogleFonts(page);
-  await page.route(`https://${host}/**`, (route) => {
+  await page.route(`https://${HOST}/**`, (route) => {
     const { pathname } = new URL(route.request().url());
     const file = localFile(pathname);
     if (file) return route.fulfill({ status: 200, contentType: TYPES[path.extname(file)] || 'application/octet-stream', body: fs.readFileSync(file) });
@@ -133,17 +133,6 @@ test('no beacon on /admin/ even on the real host', async ({ page }) => {
   await expect(page.locator('script[data-cf-beacon], script[src*="analytics.js"]')).toHaveCount(0);
   expect(seen.beacon).toEqual([]);
   expect(seen.rum).toEqual([]);
-});
-
-// Records the current limit (PENDING 1ST SERIOUS BUG): the approved criterion is "hostname === siteHost", so a visit
-// on www is not counted. If the user decides www should count, change this test with that fix.
-test('www host: no beacon (current approved rule, see the pending serious bug)', async ({ page }) => {
-  const www = `www.${HOST}`;
-  const seen = await realHost(page, www);
-  await page.goto(`https://${www}/index.html`, { waitUntil: 'networkidle' });
-  await expect(page.locator('.site-header, header').first()).toBeVisible();
-  await expect(page.locator('script[data-cf-beacon]')).toHaveCount(0);
-  expect(seen.beacon).toEqual([]);
 });
 
 const EVENTS = [
