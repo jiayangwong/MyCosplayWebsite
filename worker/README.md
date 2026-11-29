@@ -73,9 +73,9 @@ tiny hourly query. If anything says `MISSING`, tell the programmer (the Worker q
 
 If a menu looks different from the names below, type **Web Analytics** in the dashboard search box.
 
-1. **Cloudflare account.** Create a free account at cloudflare.com. Your site stays on GitHub Pages; no DNS change is needed.
+1. **Cloudflare account.** Create a free account at cloudflare.com. Your site stays where it is hosted (Cloudflare Pages); no DNS change is needed.
 2. **Add the site.** Dashboard -> **Web Analytics** (older path: Account home -> Analytics & Logs -> Web Analytics) -> **Add a site** ->
-   type the host name from the `CNAME` file (`puzzkezz-testing.loc.cc`) -> **Done**. Open **Manage site** and copy the JS snippet.
+   type the host name from the `CNAME` file (`www.puzzkezz-testing.loc.cc`, the official address) -> **Done**. Open **Manage site** and copy the JS snippet.
    Copy two things: the **beacon token** (the long value inside `data-cf-beacon='{"token": "..."}'`) and the **site tag**
    (shown in the site's settings; if you only see one value, use it for both and run the schema check; it prints whether the
    sample query returns rows).
@@ -87,7 +87,7 @@ If a menu looks different from the names below, type **Web Analytics** in the da
    **expiry date**. Nothing else. Create it and copy the token once (you cannot see it again).
 6. **Passcode.** Make 24 or more random characters with your password manager. The Worker refuses to run with a shorter one.
 7. **Install tools.** Install Node 18 or newer, then in this folder `npx wrangler login`. Copy `wrangler.toml.example` to
-   `wrangler.toml` and fill in `ACCOUNT_ID`, `SITE_TAG` and `ALLOWED_ORIGIN = "https://puzzkezz-testing.loc.cc"`.
+   `wrangler.toml` and fill in `ACCOUNT_ID`, `SITE_TAG` and `ALLOWED_ORIGIN = "https://www.puzzkezz-testing.loc.cc"`.
    (`wrangler.toml` is in `.gitignore`: it never goes to GitHub.)
 8. **Secrets and deploy.**
    ```

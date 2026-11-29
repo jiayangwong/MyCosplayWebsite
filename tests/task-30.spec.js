@@ -6,7 +6,7 @@ const { test, expect } = require('@playwright/test');
 
 const ROOT = path.join(__dirname, '..');
 const PUBLIC = ['index', 'gallery', 'reels', 'events', 'about', 'contact', '404'];
-const HOST = 'puzzkezz-testing.loc.cc';
+const HOST = 'www.puzzkezz-testing.loc.cc';
 
 function walk(dir, out = []) {
   for (const name of fs.readdirSync(dir, { withFileTypes: true })) {
