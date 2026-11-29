@@ -319,11 +319,26 @@
   - tests/task-10.spec.js:202 (phone), seen by QA at 517be08: failed once in the full suite and once in 40 phone repeats. Line 218: `#err-photoFull` still hidden 5 s after clicking "Save event". Page snapshot (both failures checked for the Save button state): the Full-size path is filled in, "Save event" has focus, no error is shown; in the full-run snapshot the event count is still 8. This looks as if the click did not submit the form, but that is NOT confirmed. It passed 10 of 10 per project in an earlier repeat run, and a throwaway probe of the same steps with event logging passed 150 of 150 on phone, so the cause was not captured. No Backup action happens before line 218, so BUG-25's `backup:done` code is not involved.
   - tests/task-4.spec.js:94 (desktop): reported by the bugfixer as one failure under load. QA did not see it: passed in the full suite and 40 of 40 desktop repeats.
   - tests/task-13.spec.js:682 (desktop): one failure in an earlier full run (see BUG-25: `#pub-err` hidden after 15 s). Passed in the full suite and in the repeat runs since.
+  - tests/task-11.spec.js:75 [phone] (reviewer, 2026-11-29): failed once when run together with task-30, qa-bug-13-18, task-36 and task-37; passed alone and 4 of 4 repeats.
+  - Bugfixer 2026-11-29, run of task-30 + qa-bug-13-18 + task-36 + task-37 + task-11, `--repeat-each=2`, 4 workers: 324 passed, 10 skipped, 2 failed: tests/task-11.spec.js:146 [desktop] (test timeout, 30.2 s) and tests/qa-bug-13-18.spec.js:81 [phone] (BUG-15 test, failed after 10.3 s). Traces not analysed (time box); causes not known.
+  - Learned 2026-11-29 (not a proven cause of the entries above): this machine has 2 CPUs and the config runs 4 workers; load average was about 10 during repeat runs, and a 42-load test took 7 s alone but 23-28 s with 4 workers. Also, here the Google Fonts request goes through the sandbox proxy (so the config's `--host-resolver-rules` block does not apply) and each page load waits about 200-300 ms for net::ERR_TUNNEL_CONNECTION_FAILED; task-4, task-10, task-11 and task-13 do not stub Google Fonts. Both make timing tighter under load. One split-off case with a shown cause is BUG-27.
 - Status: open
 
+
+## BUG-27: BUG-17 test (tests/qa-bug-13-18.spec.js:158, desktop) times out under load
+- Found by: Reviewer (2026-11-29, docs/reviews.md "Review TASK-30 - 2026-11-29 (round 3)")
+- Task: TASK-1 (BUG-17 regression test)
+- Severity: minor (test only)
+- Steps to reproduce: `npx playwright test tests/qa-bug-13-18.spec.js:155 --project=desktop --repeat-each=8 --workers=4`.
+- Expected: passes every time.
+- Actual: failed 1 of 4 repeats for the reviewer (`page.goto` timeout); for the bugfixer 1 of 12 and 1 of 8 (test timeout of 30000 ms, line 165) even with Google Fonts stubbed.
+- Status: fixed
+- Cause: the test does 42 page loads (7 widths x 6 pages) in the default 30 s budget, and each load also waited about 200-300 ms on the Google Fonts request failing through the sandbox proxy; measured 17.0 s alone, and 23-28 s per run with 4 workers on this 2-CPU machine, so slow runs crossed 30 s.
+- Fix: tests/qa-bug-13-18.spec.js only - top-level `test.beforeEach` calls `stubGoogleFonts(page)` (BUG-24 helper, only the two fonts hosts), and the BUG-17 test sets `test.setTimeout(90000)`. No assertion, width or page removed; no product code changed. Results: the test alone 17.0 s -> 7.0 s; `--repeat-each=12 --workers=4` 12 of 12 passed (with the stub alone it was 11 of 12); whole spec desktop + phone 10 passed, 2 skipped (existing project skips).
 
 ## PENDING 1ST SERIOUS BUG
 - Found by: the user (2026-11-28)
 - Severity: critical/major
 - Status: OPEN (do NOT fix now, user decision 2026-11-28)
 - Description: Without www (https://puzzkezz-testing.loc.cc) the site/admin cannot be accessed. With www (https://www.puzzkezz-testing.loc.cc) works. Admin analytics Worker ALLOWED_ORIGIN was changed to the www address on 2026-11-28 so only www works in the admin; Worker accepts a single origin. User wants both addresses to work. Needs investigation of non-www access (DNS/redirect/GitHub Pages custom domain) and, if needed, a Worker origin allow-list. Blocks nothing until the user decides; release-manager must list it in the release checklist.
+- Note (bugfixer 2026-11-29, from the reviewer's TASK-30 round 3 review; no code changed): js/analytics.js adds the Cloudflare beacon only when `location.hostname` equals `siteHost` in js/site-config.js (`puzzkezz-testing.loc.cc`, the bare host). On `www.puzzkezz-testing.loc.cc`, the only address that works now, the beacon is not added, so Cloudflare records no visits until the bare host works or the loader also accepts www. The release-manager's live check should look at www too.

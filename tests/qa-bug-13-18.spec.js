@@ -2,7 +2,10 @@
 // The admin tests use the strict in-memory fake GitHub from tests/github-mock.js and the fake token only.
 const path = require('path');
 const { test, expect, FakeRepo, openFold, saveFakeToken } = require('./github-mock');
-const { PAGES, mockEvents, noHorizontalScroll, showEvent } = require('./helpers');
+const { PAGES, mockEvents, noHorizontalScroll, showEvent, stubGoogleFonts } = require('./helpers');
+
+// BUG-27: the Google Fonts request goes through the sandbox proxy and slows every page load; answer it locally.
+test.beforeEach(async ({ page }) => { await stubGoogleFonts(page); });
 
 const SMALL = path.join(__dirname, 'fixtures', 'flat-800x600.png');
 const REPO = '/repos/jiayangwong/MyCosplayWebsite';
@@ -154,6 +157,8 @@ test.describe('admin', () => {
 
 test('BUG-17: no horizontal scroll and the Instagram button inside the viewport from 900px to 1100px', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'PC header widths');
+  // BUG-27: 42 page loads (7 widths x 6 pages); 23-28 s with 4 workers on a 2-CPU machine, so 30 s is too tight.
+  test.setTimeout(90000);
   for (const w of [900, 910, 920, 960, 1000, 1099, 1100]) {
     await page.setViewportSize({ width: w, height: 800 });
     for (const p of PAGES) {
