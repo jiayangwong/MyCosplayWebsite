@@ -10,4 +10,4 @@ preview_urls = false
 [vars]
 ACCOUNT_ID = "your-account-id"
 SITE_TAG = "your-site-tag"
-ALLOWED_ORIGIN = "https://puzzkezz-testing.loc.cc"
+ALLOWED_ORIGIN = "https://www.puzzkezz-testing.loc.cc"

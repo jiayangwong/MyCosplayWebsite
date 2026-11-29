@@ -237,5 +237,6 @@
 ## PENDING 1ST SERIOUS BUG
 - Found by: the user (2026-11-28)
 - Severity: critical/major
-- Status: OPEN (do NOT fix now, user decision 2026-11-28)
+- Status: CLOSED - WON'T FIX (user decision 2026-11-29: the non-www address is not needed; https://www.puzzkezz-testing.loc.cc is the official address. Cause: the non-www custom domain on Cloudflare Pages stays Inactive; DNS at DNSHE is correct, an `@` CNAME to mycosplaywebsite.pages.dev. The beacon host and the Worker origin were set to the www address in TASK-39.)
+- History: was OPEN (do NOT fix now, user decision 2026-11-28).
 - Description: Without www (https://puzzkezz-testing.loc.cc) the site/admin cannot be accessed. With www (https://www.puzzkezz-testing.loc.cc) works. Admin analytics Worker ALLOWED_ORIGIN was changed to the www address on 2026-11-28 so only www works in the admin; Worker accepts a single origin. User wants both addresses to work. Needs investigation of non-www access (DNS/redirect/GitHub Pages custom domain) and, if needed, a Worker origin allow-list. Blocks nothing until the user decides; release-manager must list it in the release checklist.

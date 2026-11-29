@@ -7,7 +7,7 @@ const { spawnSync } = require('child_process');
 const { test, expect } = require('@playwright/test');
 
 const ROOT = path.join(__dirname, '..');
-const ORIGIN = 'https://puzzkezz-testing.loc.cc';
+const ORIGIN = 'https://www.puzzkezz-testing.loc.cc';
 const PASSCODE = 'TESTONLY-passcode-not-real-123456';
 const TOKEN = 'TESTONLY-cf-token-not-real-abcdef';
 const ENV = { CF_API_TOKEN: TOKEN, ACCOUNT_ID: 'acc-test-1', SITE_TAG: 'site-test-1', ALLOWED_ORIGIN: ORIGIN, PASSCODE };
