@@ -347,7 +347,9 @@
 ## PENDING 1ST SERIOUS BUG
 - Found by: the user (2026-11-28)
 - Severity: critical/major
-- Status: OPEN (do NOT fix now, user decision 2026-11-28)
+- Status: CLOSED - WON'T FIX (user decision 2026-11-29: the non-www address is not needed; https://www.puzzkezz-testing.loc.cc is the official address. Cause: the non-www custom domain on Cloudflare Pages stays Inactive; DNS at DNSHE is correct, an `@` CNAME to mycosplaywebsite.pages.dev. The beacon host and the Worker origin were set to the www address in TASK-39.)
+- History: was OPEN (do NOT fix now, user decision 2026-11-28).
 - Description: Without www (https://puzzkezz-testing.loc.cc) the site/admin cannot be accessed. With www (https://www.puzzkezz-testing.loc.cc) works. Admin analytics Worker ALLOWED_ORIGIN was changed to the www address on 2026-11-28 so only www works in the admin; Worker accepts a single origin. User wants both addresses to work. Needs investigation of non-www access (DNS/redirect/GitHub Pages custom domain) and, if needed, a Worker origin allow-list. Blocks nothing until the user decides; release-manager must list it in the release checklist.
 - Note (bugfixer 2026-11-29, from the reviewer's TASK-30 round 3 review; no code changed): js/analytics.js adds the Cloudflare beacon only when `location.hostname` equals `siteHost` in js/site-config.js (`puzzkezz-testing.loc.cc`, the bare host). On `www.puzzkezz-testing.loc.cc`, the only address that works now, the beacon is not added, so Cloudflare records no visits until the bare host works or the loader also accepts www. The release-manager's live check should look at www too.
 - QA note 2026-11-29: tests/qa-task-30.spec.js serves the pages under both host names (stubbed, nothing leaves the machine): one beacon on `puzzkezz-testing.loc.cc`, none on `www.puzzkezz-testing.loc.cc`. The live site, DNS and the Cloudflare dashboard were not checked.
+- Update 2026-11-29 (scheduled run, after merging TASK-39): the two notes above describe the code before TASK-39. The beacon host is now the www address; this entry stays closed.

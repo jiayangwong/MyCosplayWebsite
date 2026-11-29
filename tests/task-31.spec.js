@@ -11,7 +11,7 @@ const fx = (name) => JSON.parse(fs.readFileSync(path.join(FIX, name), 'utf8'));
 
 const PASSCODE = 'TESTONLY-passcode-not-real-123456';
 const TOKEN = 'TESTONLY-cf-token-not-real-abcdef';
-const ORIGIN = 'https://puzzkezz-testing.loc.cc';
+const ORIGIN = 'https://www.puzzkezz-testing.loc.cc';
 const ENV = { CF_API_TOKEN: TOKEN, ACCOUNT_ID: 'acc-test-1', SITE_TAG: 'site-test-1', ALLOWED_ORIGIN: ORIGIN, PASSCODE };
 // 2026-11-28 11:00 in Malaysia: 7 days = 2026-11-21 .. 2026-11-27
 const NOW = Date.parse('2026-11-28T03:00:00Z');
@@ -90,7 +90,7 @@ test.describe('routing and CORS', () => {
     expect(body.v).toBe(1);
   });
   test('other origin or no origin: 403 origin, no CORS headers, no GraphQL call', async () => {
-    for (const origin of ['https://evil.example', ORIGIN + '/', 'http://puzzkezz-testing.loc.cc', null]) {
+    for (const origin of ['https://evil.example', ORIGIN + '/', 'http://www.puzzkezz-testing.loc.cc', null]) {
       const res = await call(req('tab=overview&days=7', { origin }));
       expect(res.status).toBe(403);
       expect(await res.json()).toEqual({ error: 'origin' });
