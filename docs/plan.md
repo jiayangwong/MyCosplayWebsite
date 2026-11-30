@@ -1170,8 +1170,9 @@ Build order for IDEA-14: TASK-24 alone, after user approval (it touches only `/a
   - To check (the planner had no shell to search tests/; the programmer searches for `polaroid-caption`, `.polaroid` + `toHaveText` / `toContainText` / `innerText`, `getByRole('button'` with a polaroid name, `SAMPLE`, and `boundingBox` on `.polaroid`): `tests/task-8.spec.js` and `tests/task-9.spec.js` (public pages with the real `data/events.json`), `tests/qa-idea-12.spec.js`, and any `tests/qa-*.spec.js` that reads Home polaroids. A check that compares the whole `.polaroid` text, or the button's accessible name exactly, now also gets the activity line; a check on polaroid height now gets the reserved 2 lines.
   - The full suite passes in both projects.
 - Status: built 2026-11-26, waiting for review (branch task/TASK-25-activity-line)
-- Review: pending
-- QA: pending
+- Review: approved 2026-11-26
+- QA: passed 2026-11-26 (fix/review-qa-v1.2.0; same product code for this task as live v1.2.0)
+- QA: re-confirmed 2026-11-29 on fix/review-qa-2026-11-29 (this branch merged with the TASK-30 to TASK-39 code): full suite at c47d9e9 (after merging TASK-39) 1264 passed, 44 skipped, 0 failed.
 
 Build order for IDEA-15: storyboard home Hall update (storyboard-creator, user approval) -> TASK-25.
 
@@ -1236,9 +1237,10 @@ Build order for IDEA-15: storyboard home Hall update (storyboard-creator, user a
   - `normalizeEvent` fills the mirror; leaves an old-shape event deep-equal to the input.
   - `loadEvents` with the fixture routed in: invalid events dropped, valid multi-photo events present with the mirror set.
 - Existing specs likely to change: none expected. Run `task-2`, `task-10` (validateEvent cases) and the full suite.
-- Status: built 2026-11-26, waiting for review (branch task/TASK-26-photos-data, stacked on task/TASK-25-activity-line)
-- Review: pending
-- QA: pending
+- Status: built 2026-11-26, waiting for review (branch task/TASK-26-photos-data, stacked on task/TASK-25-activity-line). Review must-fix fixed 2026-11-26 on fix/review-qa-v1.2.0 (the test no longer pins the real data/events.json), waiting for re-review
+- Review: approved 2026-11-26
+- QA: passed 2026-11-26 (fix/review-qa-v1.2.0; product code same as live v1.2.0, the branch only fixes the test)
+- QA: re-confirmed 2026-11-29 on fix/review-qa-2026-11-29 (this branch merged with the TASK-30 to TASK-39 code): full suite at c47d9e9 (after merging TASK-39) 1264 passed, 44 skipped, 0 failed.
 
 ### TASK-27: Admin - attach up to 3 photos per event, order, remove, publish
 - Linked idea(s): IDEA-16 (with IDEA-7, IDEA-8, IDEA-9, IDEA-11, IDEA-13, IDEA-14)
@@ -1271,8 +1273,9 @@ Build order for IDEA-15: storyboard home Hall update (storyboard-creator, user a
   - Repo guard self-test: a missing and an unmarked `photos` path are both reported.
 - Existing specs likely to change (expectations only; the programmer confirms by searching tests/ for `photoFull`, `f-photo`, `Attach to selected event`, `addPendingPair`, `pend-remove`, `brokenPhotoLinks`, `photo"`): `task-7` (attach fills `#f-photo` - still true for D1), `task-10`, `task-13` (a second attach to the same event used to replace the pending pair; now it fills D2), `task-16` (revert notes), `task-23` (X on a pending card), `task-24` (attach opens the form), `task-15` / `task-17` (guard). The full suite passes.
 - Status: built 2026-11-26, waiting for review (branch task/TASK-27-admin-photo-slots, stacked on task/TASK-26-photos-data). Note: event rows show the chip for every event (No photos / 1 photo / 2 photos / 3 photos) as in the approved storyboard; the plan text said 2 / 3 only.
-- Review: pending
-- QA: pending
+- Review: approved 2026-11-26
+- QA: passed 2026-11-26 (re-test on fix/review-qa-v1.2.0: BUG-14, BUG-15, BUG-16 verified; full suite 732 passed, 42 skipped, 26 failed only on this sandbox's Google Fonts console error, those 26 pass with the fonts stubbed)
+- QA: re-confirmed 2026-11-29 on fix/review-qa-2026-11-29 (this branch merged with the TASK-30 to TASK-39 code): full suite at c47d9e9 (after merging TASK-39) 1264 passed, 44 skipped, 0 failed; BUG-14, BUG-15, BUG-16 still fixed with the TASK-36/37 admin.
 
 ### TASK-28: Hall PC (768px and wider) - neat peek pile that spreads on scroll
 - Linked idea(s): IDEA-16 (with IDEA-3, IDEA-15)
@@ -1306,8 +1309,9 @@ Build order for IDEA-15: storyboard home Hall update (storyboard-creator, user a
 - Existing specs likely to change (the programmer confirms by searching tests/ for `polaroid`, `.flip`, `polaroid-caption`, `aria-expanded`, `loading`, `hall-`): `task-3` (count of `.polaroid` per station, eager count) - only if fixtures add multi-photo events; `task-19` ("every other polaroid flips": the pile toggle is not a polaroid); `task-25` (activity line now on every polaroid of a pile); `task-9` (a11y: button names). The full suite passes.
 - Plan: **approved by the user 2026-11-26** ("pc web approved", confirmed by "all approved"; the PC half of the home storyboard is approved unchanged)
 - Status: built 2026-11-26, waiting for review (branch task/TASK-28-hall-pc-pile, stacked on task/TASK-26-photos-data)
-- Review: pending
-- QA: pending
+- Review: approved 2026-11-26
+- QA: blocked on user decision - see BUG-12 (2026-11-26; minor, open: the spread photos overlap, which conflicts with the spread-state criterion; same in the approved storyboard). BUG-13 verified in the re-test; the specs and the other criteria pass.
+- QA note 2026-11-29: still blocked on BUG-12 (user decision). On fix/review-qa-2026-11-29 tests/task-28.spec.js and the BUG-13 regression test pass (re-run at c47d9e9, after TASK-39); the TASK-28 criterion in conflict was not marked passed.
 
 ### TASK-29: Hall phone (under 768px) - one polaroid, story tabs D1 D2 D3 that fill and auto-flip for two rounds
 - Linked idea(s): IDEA-16 (with IDEA-3, IDEA-15)
@@ -1346,9 +1350,10 @@ Build order for IDEA-15: storyboard home Hall update (storyboard-creator, user a
   - A viewport of 768px shows the PC pile instead.
 - Existing specs likely to change: as TASK-28 (`task-3`, `task-19`, `task-25`, `task-9`) on the phone project. The full suite passes.
 - Risks: (1) the IntersectionObserver plus `page.clock` can race in tests -> wait for the observer callback (for example a `data-story-state` attribute) before `runFor`; (2) the CSS fill must be driven by the controller's elapsed time (not a free-running CSS animation), so pause / resume and the clock stay in sync; (3) "stopped" and "done" must be kept in memory only (not localStorage), so a reload restarts it as the user asked; (4) the round-2 reset must empty all fills in the same frame that D1 is shown (no flash of full tabs, no CSS transition back to 0); (5) **accessibility trade-off (accepted by the user, 2026-11-26):** the run is 9 s, which is longer than the 5 s WCAG 2.2.2 exception, and there is no pause button by the user's choice. What keeps it acceptable: pressing any tab stops it for good (that is the stop mechanism, reachable by tap and keyboard), the run is finite (two rounds, 9 s, once per page load), it pauses off screen / when flipped / when the page is hidden, there are no `aria-live` announcements, and with reduced motion there is no auto-flip at all. Remaining weak point: the stop-by-tab is not labelled as a stop control, so a visitor may not know it exists; the reviewer / QA should not flag the missing pause button as a bug.
-- Status: built 2026-11-26, waiting for review (branch task/TASK-29-hall-phone-tabs, stacked on task/TASK-28-hall-pc-pile)
-- Review: pending
-- QA: pending
+- Status: built 2026-11-26, waiting for review (branch task/TASK-29-hall-phone-tabs, stacked on task/TASK-28-hall-pc-pile). Review must-fix fixed 2026-11-26 on fix/review-qa-v1.2.0 (a multi-photo station is 44px taller, not 52px), waiting for re-review
+- Review: approved 2026-11-26
+- QA: passed 2026-11-26 (on fix/review-qa-v1.2.0 only: live v1.2.0 still has the 52px tab row growth, fixed on this branch by b3e11b2; tests/qa-idea-16.spec.js)
+- QA: re-confirmed 2026-11-29 on fix/review-qa-2026-11-29 (this branch merged with the TASK-30 to TASK-39 code): full suite at c47d9e9 (after merging TASK-39) 1264 passed, 44 skipped, 0 failed. The 44px tab-row fix (b3e11b2) is in this branch; it is not on origin/site-v1 until this branch is merged.
 
 ### Build order and release for IDEA-15 + IDEA-16 (user decision 2026-11-26, replaces the older list below)
 1. **TASK-25**.
@@ -1483,6 +1488,8 @@ Errors (JSON `{ "error": "<code>" }`, no other detail): `400 bad-request` (unkno
 - Review: changes requested (2026-11-27 round 2, 1 must-fix, was blocked on the user's answer to question 61; answered yes 2026-11-28, unblocked, re-reviewed, see the next line)
 - Review: approved 2026-11-29 (GMT+8, round 3 at 602760d; round-2 must-fix resolved by the user's question 61 = yes; 3 nice-to-haves, see docs/reviews.md)
 - QA: passed 2026-11-28 (GMT+8, tested at 00648a7 on task-38-worker-url). tests/task-30.spec.js 28/28 (desktop+phone); full suite 1228 tests: 1186 passed, 42 skipped, 0 failed (also run: Worker tests task-31 / qa-task-31, admin Analytics panel tests task-32 to task-37, qa-task-38). Not provable by tests: that Cloudflare records a real visit (see report).
+- Review: approved 2026-11-29 (round 3; type=module per question 61 = yes. Not blocking: G1 / criterion 1 wording not yet amended by the planner, and the beacon is not added on the www host, see the pending 1st serious bug and docs/reviews.md)
+- QA: passed 2026-11-29 (fix/review-qa-2026-11-29; criteria checked with `type="module"` as approved in question 61; tests/task-30.spec.js + new tests/qa-task-30.spec.js, desktop + phone; full suite at c47d9e9, with TASK-39 merged and the spec updated to the www host: 1264 passed, 44 skipped, 0 failed). NOT tested and cannot be tested here: that Cloudflare's real beacon.min.js loads, reads its token in a module script and records a visit (the beacon host was stubbed, Google Fonts too); check on the live site and in the Cloudflare dashboard. Since TASK-39 the beacon host is `www.puzzkezz-testing.loc.cc` (official address; this replaces the host named in criterion 2), and qa-task-30.spec.js expects the beacon there; other hosts are covered by tests/qa-task-39.spec.js. The planner still has to amend the `defer` wording in G1 and criterion 1.
 
 ### TASK-31: Cloudflare Worker (`worker/`) - passcode, CORS, ranges, GraphQL, numbers only, setup README
 - Linked idea(s): IDEA-17

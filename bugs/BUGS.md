@@ -130,7 +130,101 @@
 - Steps: publish a portrait from /admin (data/site.json now has `"portrait": "media/site/portrait.webp"`), run the full suite.
 - Expected: tests mock their own site data or follow the real one.
 - Actual: 18 failures (9 tests x desktop + phone): task-14 lines 133, 151, 245, 432; task-16 lines 484, 505, 515, 553; task-8 line 34 (About `.portrait` is a photo now, no "Portrait" aria-label). They assumed `portrait: null` in the real data/site.json.
-- Status: open (minor, does not block the release; for the bugfixer)
+- Status: verified (QA 2026-11-26)
+- Cause: task-8/14/16 read the real data/site.json and assumed `portrait: null`; once a portrait was published, the About page shows a photo and the admin draft starts from a set portrait.
+- Fix (tests only, already on the TASK-25..29 branches, commits a1e087a and 7f6ad13, so no new edits were needed): new tests/fixtures/site-null.json (`portrait: null`); tests/task-14.spec.js and tests/task-16.spec.js serve that fixture and seed the fake repo with it, and the "portrait null" check reads the fixture, not the real file; tests/task-8.spec.js:34 mocks data/site.json with `portrait: null`. Real data/site.json and data/events.json untouched.
+- How verified (bugfixer 2026-11-26 19:30 run, system Chrome 153 at /usr/bin/google-chrome through an uncommitted config): on origin/site-v1, task-8/14/16 give exactly the 18 failures above. On bugfix/BUG-11 (TASK-29 + TASK-27) every task-8/14/16 test passes on desktop and phone, both in the full suite and on its own. Full suite: 709 passed, 40 skipped, 31 failed, none in task-8/14/16. 24 of the failures come from this sandbox's Google Fonts console error (same as noted in the earlier QA runs); 7 are load flakes in task-12/13 that pass when run again.
+- QA re-test 2026-11-26 (fix/review-qa-v1.2.0, same fix as the released v1.2.0): full suite, desktop + phone, every task-8 / task-14 / task-16 test passed (76 passed, 0 failed, 0 skipped) while the real data/site.json still has `portrait: "media/site/portrait.webp"`.
+
+## BUG-12: Hall PC spread pile: D1 covers part of D2's photo and hides the D2 / D3 day labels
+- Found by: QA
+- Task: TASK-28
+- Severity: minor
+- Steps to reproduce: 1. Open Home at 1100px or wider (checked 1100, 1280, 1440, 1920) with an event that has 3 photos at the widest polaroid size (hall depth "near"). 2. Scroll until the pile spreads.
+- Expected: the spread photos sit side by side "not overlapping their photo area" (TASK-28 spread state), and each polaroid's day label can be read.
+- Actual: D1 covers about 19% of D2's photo (D1's frame reaches about 75px past the left edge of D2's photo, measured on bounding boxes) and the D2 label; D2 covers about 7% of D3's photo and the D3 label. The other depths: about 17-19% / 5-6%. At 900-1099px D2 is about 9-11% covered; at 768-899px the photos are not covered.
+- Status: open
+- Notes: Same numbers in the approved storyboard (storyboard/index.html at 1280: D2 19.3%, D3 6.8% covered), so the build matches the storyboard but not the plan criterion. The review noted about 20px; it is more once the rotation is counted. The user / planner may prefer to keep the storyboard look and change the criterion. tests/task-28.spec.js allows 80px of overlap. On live v1.2.0 too.
+- Bugfixer 2026-11-26: not fixed, waiting for user decision (keep the approved storyboard layout and change the TASK-28 criterion, or change the layout; changing the layout would be a storyboard / plan change, so it goes to the user / planner).
+- QA 2026-11-26 re-test round: still open (user decision pending); TASK-28 is not marked QA passed while it is open.
+
+## BUG-13: Hall PC with reduced motion: a pile stacked by hand spreads again after scrolling away
+- Found by: QA
+- Task: TASK-28
+- Severity: minor
+- Steps to reproduce: 1. Turn on reduced motion. 2. Open Home at 1280 with a multi-photo event, go to its hall. 3. Focus the pile button and press Enter (it stacks, aria-expanded="false"). 4. Scroll to the top of the page.
+- Expected: no scroll automation under reduced motion (TASK-28): the pile stays as the visitor left it.
+- Actual: as soon as the station leaves the viewport it spreads again (aria-expanded back to "true").
+- Status: verified (QA re-test 2026-11-26 on fix/review-qa-v1.2.0, fix 214e425; headless shell 1243; repro at 1280: a pile stacked by hand stays stacked through two scroll-away-and-back rounds and a resize to 375 and back; without reduced motion it still spreads again on return; regression test passes)
+- Notes: js/hall-pile.js: the observer resets `manual`, then applyWide() calls setOpen(true) when reduced motion is on. On live v1.2.0 too.
+- Cause: js/hall-pile.js: the observer reset `manual` whenever the station left the viewport, and applyWide() then spread the pile again (reduced motion = always spread unless manual).
+- Fix (bugfixer 2026-11-26, branch fix/review-qa-v1.2.0): with reduced motion `manual` is no longer reset when the station leaves the viewport, so a hand-stacked pile stays stacked; without reduced motion nothing changes (js/hall-pile.js). Regression test: tests/qa-bug-13-18.spec.js (BUG-13, desktop).
+- QA re-test 2026-11-29 (merged branch fix/review-qa-2026-11-29): still fixed. Regression test in tests/qa-bug-13-18.spec.js passed in the full suite and in `--repeat-each=3`. Stays verified.
+
+## BUG-14: Admin: the slot Remove (X) stays enabled during a publish, so a photo the user removes is still published
+- Found by: QA
+- Task: TASK-27
+- Severity: minor
+- Steps to reproduce: 1. In /admin/ attach a photo to a saved event. 2. Press "Publish to GitHub". 3. While the progress bar runs, press the X of that slot in the Event form and confirm.
+- Expected: like the uploader card X and "Remove from publish" (both disabled while a publish runs, TASK-23), the slot X is disabled, so nothing can claim to take a photo out of a running publish.
+- Actual: the slot X is enabled; the dialog says the photo "will be taken out of the publish" and the draft drops it, but the running publish still commits the photo and events.json with it, so it goes live. Afterwards the Publish panel shows events.json changed and the 2 files to be removed (a second publish removes them from the site; they stay in git history).
+- Status: verified (QA re-test 2026-11-26 on fix/review-qa-v1.2.0, fix 214e425; headless shell 1243; slot up / down / X all disabled while the publish is held, also after switching the edited event; forced clicks open no dialog and change no path; enabled again after a successful and after a failed publish; 3 photos committed; regression test passes on desktop + phone)
+- Notes: Reproduced with the fake GitHub (ref read held open). Move up / down are in the same form and are worth checking in the same fix. On live v1.2.0 too.
+- Cause: js/admin/manager.js syncSlots() never looked at the publish state, so the slot Move up / Move down / Remove buttons stayed enabled during a publish.
+- Fix (bugfixer 2026-11-26, branch fix/review-qa-v1.2.0): manager.js listens to 'publish-busy-change' (like the uploader X) and disables the slot up / down / X buttons while a publish runs; moveSlot() / removeSlot() also return when a publish is running (also after the confirm dialog). Files: js/admin/manager.js. Regression test: tests/qa-bug-13-18.spec.js (BUG-14, desktop + phone).
+- QA re-test 2026-11-29 (merged branch fix/review-qa-2026-11-29): still fixed. Regression test in tests/qa-bug-13-18.spec.js passed in the full suite and in `--repeat-each=3`. With the TASK-36/37 admin. Stays verified.
+
+## BUG-15: Admin: an invalid D2 / D3 photo path moves focus to D1 and does not mark the wrong field
+- Found by: QA
+- Task: TASK-27
+- Severity: minor
+- Steps to reproduce: 1. Edit an event with one photo. 2. Type `/abs.webp` into "Photo D2 display copy". 3. Press Save.
+- Expected: focus goes to the D2 input, which has aria-invalid="true" and is linked to the error text (as the other form fields do).
+- Actual: nothing is saved and the message "Photo 2 display photo must be a relative path (no leading /)." shows, but focus jumps to #f-photo (D1), D1 has aria-invalid="false" and D2 has no aria-invalid.
+- Status: verified (QA re-test 2026-11-26 on fix/review-qa-v1.2.0, fix 214e425; headless shell 1243; bad, absolute, web-address and duplicate paths in D2 / D3 (also with an empty D1 or D2) focus and mark their own field, linked to the error text; D2 full-size errors use that field's box; marks clear on switching events; nothing saved; regression test passes on desktop + phone. Cosmetic only, not reopened: with an empty slot above it the message numbers by position after the gap closes, e.g. a bad D3 path with D2 empty says "Photo 2 ...", and a bad D2 path with D1 empty names no number)
+- Notes: js/admin/manager.js showErrors() maps the `photos` field to #f-photo. On live v1.2.0 too.
+- Cause: validateEvent() reports D2 / D3 errors on the `photos` field (numbered by place in the compacted list), and showErrors() mapped `photos` to #f-photo.
+- Fix (bugfixer 2026-11-26, branch fix/review-qa-v1.2.0): new slotFieldErrors() in js/admin/manager.js points each photo error at the slot that holds the path: D2 / D3 display paths focus and mark that input (message stays in #err-photos, now linked by aria-describedby on #f-photo-2 / #f-photo-3 in admin/index.html); full-size paths use that slot's own error box; also right when D1 is empty and D2 moves up to D1 in the data. Regression test: tests/qa-bug-13-18.spec.js (BUG-15, desktop + phone).
+- QA re-test 2026-11-29 (merged branch fix/review-qa-2026-11-29): still fixed. Regression test in tests/qa-bug-13-18.spec.js passed in the full suite and in `--repeat-each=3`. With the TASK-36/37 admin. Stays verified.
+
+## BUG-16: Admin: a full-size path typed in D1 with an empty D1 display path is dropped without a message
+- Found by: QA
+- Task: TASK-27
+- Severity: minor
+- Steps to reproduce: 1. Edit an event with one photo. 2. Clear D1 "Display photo", type a path into D1 "Full-size photo", type a display path into D2. 3. Press Save.
+- Expected: an error that the D1 full-size path needs a display photo (as for D2 / D3, and as for D1 alone), or at least the typed path is not lost silently.
+- Actual: "Saved ... to the draft."; D2 moves up to D1 and the typed full-size path is discarded.
+- Status: verified (QA re-test 2026-11-26 on fix/review-qa-v1.2.0, fix 214e425; headless shell 1243; D1 full-size path with an empty D1 display path and a photo in D2 or only D3: error on #f-photo-full, focused and marked, typed path kept, nothing saved; D1 alone keeps the old message; regression test passes on desktop + phone)
+- Notes: js/admin/manager.js readForm() / slotErrors(). Only reachable by typing paths. On live v1.2.0 too.
+- Cause: readForm() only kept a D1 full-size path when no slot had a display photo, and slotErrors() skipped D1, so the path was dropped without an error.
+- Fix (bugfixer 2026-11-26, branch fix/review-qa-v1.2.0): slotErrors() in js/admin/manager.js now also reports 'Full-size photo D1 needs a Display photo D1 too.' on #f-photo-full when D1 has only a full-size path and another slot has a photo (nothing is saved, the typed path stays). D1 alone keeps the old validateEvent message. Regression test: tests/qa-bug-13-18.spec.js (BUG-16, desktop + phone).
+- QA re-test 2026-11-29 (merged branch fix/review-qa-2026-11-29): still fixed. Regression test in tests/qa-bug-13-18.spec.js passed in the full suite and in `--repeat-each=3`. With the TASK-36/37 admin. Stays verified.
+
+## BUG-17: Public pages scroll sideways by up to 21px between 900px and 920px (header Instagram button)
+- Found by: QA
+- Task: TASK-1
+- Severity: minor
+- Steps to reproduce: 1. Open any public page at a 900px wide viewport. 2. Compare document.documentElement.scrollWidth with clientWidth.
+- Expected: no horizontal scroll.
+- Actual: scrollWidth is 921 on index, gallery, reels, events, about and contact at 900px (1px over at 920, none at 899 or 940). The header's Instagram button (`.header-insta`) ends at x=921.
+- Status: verified (QA re-test 2026-11-26 on fix/review-qa-v1.2.0, fix 214e425; headless shell 1243; fallback fonts: the 6 public pages and 404.html have no sideways scroll at 375-1280 including 900-1099, Instagram button ends 32px inside, header on one row, tabs 64 x 50px. Real fonts: Google Fonts is blocked here (proxy 403), so checked with the Fontsource npm copies of Zen Kaku Gothic New 500/700/900 and Space Mono 400/700 served in place of Google Fonts: no overflow at any width on all 7 pages. With those fonts the old code did not scroll sideways either (the button only sat about 13px into the right margin at 900-910), so the 21px overflow was seen with fallback fonts. Not checked with the Google-served files or on a live site)
+- Notes: Older than IDEA-16 (not caused by TASK-25 to 29; same with 1-photo halls). Measured with Google Fonts unavailable in this sandbox (fallback fonts); re-check with the real fonts. The header is the same on live v1.2.0.
+- Cause: from 900px (tabs + Instagram button shown) to about 950px the wordmark, six tabs (16px side padding each) and the Instagram button are wider than the header row, so the button ran past the right edge.
+- Fix (bugfixer 2026-11-26, branch fix/review-qa-v1.2.0): css/base.css: between 900px and 1099px the header tabs use 8px side padding (--space-2) instead of 16px; 1100px and wider are unchanged. With fallback fonts there is now about 40px spare at 900px. Re-check with the real Google Fonts on the live site. Regression test: tests/qa-bug-13-18.spec.js (BUG-17, desktop: all 6 public pages at 900-1100px).
+- QA re-test 2026-11-29 (merged branch fix/review-qa-2026-11-29): still fixed. Regression test in tests/qa-bug-13-18.spec.js passed in the full suite and in `--repeat-each=3`. Fallback fonts only this time (Google Fonts stubbed). Stays verified.
+
+## BUG-18: Admin: right after Attach the link / photo preview says "Preview photo (none yet)" and logs a 404
+- Found by: QA
+- Task: TASK-7
+- Severity: minor
+- Steps to reproduce: 1. In /admin/ edit a saved event without a social link, upload a photo and press "Attach to selected event". 2. Look at the preview in the Event form and the console.
+- Expected: the preview shows the attached (pending) photo, with no console error.
+- Actual: it requests media/events/<id>/<name>.webp, which is not published yet (404 in the console), and shows the "Preview photo (none yet)" placeholder. The D1 slot thumbnail next to it does show the pending photo.
+- Status: verified (QA re-test 2026-11-26 on fix/review-qa-v1.2.0, fix 214e425; headless shell 1243; after Attach the preview shows the pending blob, also with a social link, after swapping D1 / D2, after re-editing the event and after removing D1; no response of 400 or higher and no console error apart from blocked fonts; regression test passes on desktop + phone)
+- Notes: updatePreview() in js/admin/manager.js is older than IDEA-16. On live v1.2.0 too.
+- Cause: updatePreview() always built the photo URL from the repo path, which does not exist until the pending photo is published.
+- Fix (bugfixer 2026-11-26, branch fix/review-qa-v1.2.0): updatePreview() in js/admin/manager.js uses the pending pair's display blob URL when the D1 path belongs to a pending photo (as the slot thumbnail does), else the repo path as before. Regression test: tests/qa-bug-13-18.spec.js (BUG-18, desktop + phone).
+- QA re-test 2026-11-29 (merged branch fix/review-qa-2026-11-29): still fixed. Regression test in tests/qa-bug-13-18.spec.js passed in the full suite and in `--repeat-each=3`. With the TASK-36/37 admin. Stays verified.
 
 ## BUG-19: Worker "not-configured" answers have no CORS headers, so the admin cannot read them
 - Found by: QA
@@ -231,8 +325,36 @@
   - tests/task-10.spec.js:202 (phone), seen by QA at 517be08: failed once in the full suite and once in 40 phone repeats. Line 218: `#err-photoFull` still hidden 5 s after clicking "Save event". Page snapshot (both failures checked for the Save button state): the Full-size path is filled in, "Save event" has focus, no error is shown; in the full-run snapshot the event count is still 8. This looks as if the click did not submit the form, but that is NOT confirmed. It passed 10 of 10 per project in an earlier repeat run, and a throwaway probe of the same steps with event logging passed 150 of 150 on phone, so the cause was not captured. No Backup action happens before line 218, so BUG-25's `backup:done` code is not involved.
   - tests/task-4.spec.js:94 (desktop): reported by the bugfixer as one failure under load. QA did not see it: passed in the full suite and 40 of 40 desktop repeats.
   - tests/task-13.spec.js:682 (desktop): one failure in an earlier full run (see BUG-25: `#pub-err` hidden after 15 s). Passed in the full suite and in the repeat runs since.
-- Status: open
+  - tests/task-11.spec.js:75 [phone] (reviewer, 2026-11-29): failed once when run together with task-30, qa-bug-13-18, task-36 and task-37; passed alone and 4 of 4 repeats.
+  - Bugfixer 2026-11-29, run of task-30 + qa-bug-13-18 + task-36 + task-37 + task-11, `--repeat-each=2`, 4 workers: 324 passed, 10 skipped, 2 failed: tests/task-11.spec.js:146 [desktop] (test timeout, 30.2 s) and tests/qa-bug-13-18.spec.js:81 [phone] (BUG-15 test, failed after 10.3 s). Traces not analysed (time box); causes not known.
+  - Learned 2026-11-29 (not a proven cause of the entries above): this machine has 2 CPUs and the config runs 4 workers; load average was about 10 during repeat runs, and a 42-load test took 7 s alone but 23-28 s with 4 workers. Also, here the Google Fonts request goes through the sandbox proxy (so the config's `--host-resolver-rules` block does not apply) and each page load waits about 200-300 ms for net::ERR_TUNNEL_CONNECTION_FAILED; task-4, task-10, task-11 and task-13 do not stub Google Fonts. Both make timing tighter under load. One split-off case with a shown cause is BUG-27.
+  - QA 2026-11-29 19:30 run (c962bb4 plus tests/qa-task-30.spec.js): full suite with 2 workers, 1276 tests, 1232 passed, 44 skipped, 0 failed; none of the failures listed here appeared. Not proof they are gone (fewer workers than before), so this stays open. Second run at c47d9e9 (TASK-39 merged, 2 workers): 1308 tests, 1264 passed, 44 skipped, 0 failed; the task-37:177 desktop load flake noted in the TASK-39 QA line did not appear either.
+- Status: verified (lost-click cause only; the other failures listed here did not recur but are not shown to be fixed, see the QA re-test below)
+- Cause: css/base.css sets `html { scroll-behavior: smooth }` (prefers-reduced-motion: no-preference), so the scroll Playwright does before an action, and focus() scrolls in the page, are animated; under load the page was still scrolling between Playwright's mousedown and mouseup, they hit different elements, and the click went to a common parent (no submit, no menu open) while focus stayed on the button.
+- Evidence (2026-11-30, at 4602553): `task-10.spec.js:202 --project=phone --repeat-each=60 --workers=4 --trace=retain-on-failure`: 2 failed (line 223 "8 events" after Save; and openBackup: `#export-events` hidden). Both traces show "element is not stable" several times and "done scrolling" followed at once by "element is outside of the viewport" before each lost click. An instrumented probe (same steps, logs mousedown / mouseup / click / submit with scrollY) failed 2 of 60 on phone, both with the page moving during the click: `mousedown:save-event@y=2707 mouseup:DIV@y=2868 click:DIV`, and `mousedown:save-event@y=2787 mouseup:H3@y=2868 click:form-body`; the 58 passes had mousedown and mouseup on save-event at the same scrollY. The page snapshot QA saw (Full-size path filled, Save focused, no error, 8 events) is exactly this.
+- Fix: playwright.config.js only - Chromium launch flag `--disable-smooth-scrolling` added next to the fonts block, for every project. Checked with a probe: without it `scrollTo({ top: 5000 })` reads 0 right after the call; with it 5000 at once; computed `scroll-behavior` stays `smooth` (site CSS untouched, no product code changed). No test, assertion, timeout, skip or retry changed. (tests/task-28 and task-29 already turned smooth scroll off for themselves the same way, via an init script.)
+- Results with the fix: probe 60 of 60 on phone, every mousedown / mouseup on save-event at the same scrollY; `task-10.spec.js:202 --project=phone --repeat-each=60 --workers=4` 60 passed (1.2 min; without the flag and no trace it took 2.8 min, mostly Playwright waiting for the scroll to stop; that baseline run had no failure, it is rare); task-30 + qa-bug-13-18 + task-36 + task-37 + task-11 + task-13 + task-10 + task-4, `--repeat-each=2 --workers=4`: 546 passed, 10 skipped, 0 failed. Full suite with the fix, 2 workers: 1308 tests, 1264 passed, 44 skipped (existing project skips), 0 failed (12.3 min).
+- Not proven: task-13:682, task-4:94, task-11:75 / :146 and qa-bug-13-18:81 were not reproduced this run, so it is not shown that they had the same cause. task-13:682 has the same symptom (a click on Publish with no effect after a form save that focuses `#f-date`), which fits, but its trace was never captured. If any of them fails again with the flag on, reopen this bug (or log a new one) with the trace.
+- QA re-test (2026-11-30 19:30 GMT+8 run, at 4461454): verified for the lost-click cause.
+  - Diff against origin/fix/review-qa-2026-11-29: playwright.config.js (one launch flag), this log and the changelog. No file in tests/ or product code changed; no assertion, timeout, skip, retry or worker count changed. The temporary config used here keeps both launch args.
+  - Cause reproduced independently (throwaway probe of the task-10:202 save steps, phone, `--repeat-each=60 --workers=4`): without the flag 59 passed, 1 failed with `mousedown:save-event@3181 mouseup:form-body@3262 click:form-body` (no submit); with the flag 60 of 60 passed.
+  - Real users: with smooth scrolling on (no flag), a probe that waits for the page to rest and presses for 120 ms passed 12 of 12 (desktop and phone, 3 runs each: refused Save, Save, Edit, Backup, Export, reel dot on phone, Home timeline jump; no page errors). In the one logged admin run (phone) the page scrolled by itself for about 0.4-0.6 s after Save / Edit. A press made while it moves can miss, which is normal for smooth scrolling; no product bug logged.
+  - Limit of the fix: the flag also makes explicit `behavior: 'smooth'` calls (js/reels.js, js/hall.js) instant in tests (checked: scrollY 3000 at once with the flag, 0 without), so the suite no longer runs the animated paths. A future bug that only happens during a smooth scroll would not be caught by it.
+  - Repeats: task-10:202 phone `--repeat-each=40 --workers=4` 40 passed; task-4:94, task-13:682 (all cases), task-11:75, task-11:146 and qa-bug-13-18:81, desktop and phone, `--repeat-each=8 --workers=4`: 352 passed. Full suite, 2 workers: 1308 tests, 1264 passed, 44 skipped, 0 failed (18.0 min).
+  - Not proven: task-13:682, task-4:94, task-11:75 / :146 and qa-bug-13-18:81 still have no captured cause. They passing now is not proof: they were rare before the fix. The desktop path of task-4:94 has no click or focus, so the lost-click cause cannot explain that one. "Verified" does not cover them; if any fails again, log it as a new bug with the trace.
 
+
+## BUG-27: BUG-17 test (tests/qa-bug-13-18.spec.js:158, desktop) times out under load
+- Found by: Reviewer (2026-11-29, docs/reviews.md "Review TASK-30 - 2026-11-29 (round 3)")
+- Task: TASK-1 (BUG-17 regression test)
+- Severity: minor (test only)
+- Steps to reproduce: `npx playwright test tests/qa-bug-13-18.spec.js:155 --project=desktop --repeat-each=8 --workers=4`.
+- Expected: passes every time.
+- Actual: failed 1 of 4 repeats for the reviewer (`page.goto` timeout); for the bugfixer 1 of 12 and 1 of 8 (test timeout of 30000 ms, line 165) even with Google Fonts stubbed.
+- Status: verified (QA 2026-11-29 on fix/review-qa-2026-11-29 at c962bb4)
+- Cause: the test does 42 page loads (7 widths x 6 pages) in the default 30 s budget, and each load also waited about 200-300 ms on the Google Fonts request failing through the sandbox proxy; measured 17.0 s alone, and 23-28 s per run with 4 workers on this 2-CPU machine, so slow runs crossed 30 s.
+- Fix: tests/qa-bug-13-18.spec.js only - top-level `test.beforeEach` calls `stubGoogleFonts(page)` (BUG-24 helper, only the two fonts hosts), and the BUG-17 test sets `test.setTimeout(90000)`. No assertion, width or page removed; no product code changed. Results: the test alone 17.0 s -> 7.0 s; `--repeat-each=12 --workers=4` 12 of 12 passed (with the stub alone it was 11 of 12); whole spec desktop + phone 10 passed, 2 skipped (existing project skips).
+- QA re-test 2026-11-29: verified. The diff changes only tests/qa-bug-13-18.spec.js (fonts stub and a 90 s budget; no assertion, width or page removed). The test passed 12 of 12 with `--repeat-each=12 --workers=4` on desktop (line 158 after the fix), the spec passed `--repeat-each=3 --workers=2` (30 passed, 6 project skips), and it passed in the full suite. With the stub the widths are checked with fallback fonts.
 
 ## PENDING 1ST SERIOUS BUG
 - Found by: the user (2026-11-28)
@@ -240,3 +362,6 @@
 - Status: CLOSED - WON'T FIX (user decision 2026-11-29: the non-www address is not needed; https://www.puzzkezz-testing.loc.cc is the official address. Cause: the non-www custom domain on Cloudflare Pages stays Inactive; DNS at DNSHE is correct, an `@` CNAME to mycosplaywebsite.pages.dev. The beacon host and the Worker origin were set to the www address in TASK-39.)
 - History: was OPEN (do NOT fix now, user decision 2026-11-28).
 - Description: Without www (https://puzzkezz-testing.loc.cc) the site/admin cannot be accessed. With www (https://www.puzzkezz-testing.loc.cc) works. Admin analytics Worker ALLOWED_ORIGIN was changed to the www address on 2026-11-28 so only www works in the admin; Worker accepts a single origin. User wants both addresses to work. Needs investigation of non-www access (DNS/redirect/GitHub Pages custom domain) and, if needed, a Worker origin allow-list. Blocks nothing until the user decides; release-manager must list it in the release checklist.
+- Note (bugfixer 2026-11-29, from the reviewer's TASK-30 round 3 review; no code changed): js/analytics.js adds the Cloudflare beacon only when `location.hostname` equals `siteHost` in js/site-config.js (`puzzkezz-testing.loc.cc`, the bare host). On `www.puzzkezz-testing.loc.cc`, the only address that works now, the beacon is not added, so Cloudflare records no visits until the bare host works or the loader also accepts www. The release-manager's live check should look at www too.
+- QA note 2026-11-29 (updated after TASK-39): tests/qa-task-30.spec.js now serves the pages as `www.puzzkezz-testing.loc.cc` (stubbed, nothing leaves the machine) and gets one beacon per page; tests/qa-task-39.spec.js checks that the non-www and lookalike hosts get none. The live site, DNS and the Cloudflare dashboard were not checked.
+- Update 2026-11-29 (scheduled run, after merging TASK-39): the two notes above describe the code before TASK-39. The beacon host is now the www address; this entry stays closed.
